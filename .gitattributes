@@ -1,0 +1,6 @@
+exports/** linguist-generated=true
+reports/** linguist-generated=true
+*.parquet binary
+
+exports/*.json -text
+data/fixture/*.json -text

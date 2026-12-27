@@ -1,0 +1,22 @@
+name: Scientific verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.15"
+          enable-cache: true
+      - run: uv sync --locked --extra hep --python 3.12
+      - run: uv run --locked --offline ruff check .
+      - run: uv run --locked --offline ruff format --check .
+      - run: uv run --locked --offline --extra hep pytest -W error
+      - run: uv run --locked --offline infrapulse reproduce --out outputs/ci --skip-performance
